@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ナナフシ | 占い × 相場 × 映像制作 × Web開発</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #e94560;
+            --gold: #d4a574;
+            --text: #eaeaea;
+            --text-muted: #a0a0a0;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(233, 69, 96, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(212, 165, 116, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+        }
+
+        .hero h1 {
+            font-family: 'Noto Serif JP', serif;
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .hero h1 span {
+            color: var(--gold);
+        }
+
+        .hero-tagline {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            letter-spacing: 0.05em;
+        }
+
+        .hero-keywords {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .keyword {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .keyword:hover {
+            background: rgba(233, 69, 96, 0.2);
+            border-color: var(--accent);
+        }
+
+        /* Stats */
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Sections */
+        section {
+            padding: 5rem 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--gold);
+            margin: 1rem auto 0;
+        }
+
+        /* Portfolio Grid */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .portfolio-card {
+            background: var(--secondary);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .portfolio-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--gold);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .portfolio-thumb {
+            height: 180px;
+            background: linear-gradient(135deg, var(--primary) 0%, #2d3a5a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .portfolio-info {
+            padding: 1.5rem;
+        }
+
+        .portfolio-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--gold);
+        }
+
+        .portfolio-info p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .portfolio-link {
+            display: inline-block;
+            color: var(--accent);
+            font-size: 0.85rem;
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .portfolio-link:hover {
+            border-color: var(--accent);
+        }
+
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: var(--secondary);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--gold);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .service-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .service-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+        }
+
+        .service-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .service-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .service-tag {
+            background: rgba(233, 69, 96, 0.15);
+            color: var(--accent);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        /* About Section */
+        .about-content {
+            background: var(--secondary);
+            border-radius: 16px;
+            padding: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .about-content p {
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+        }
+
+        .about-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight {
+            color: var(--gold);
+            font-weight: 500;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            text-align: center;
+            padding: 5rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            max-width: 100%;
+        }
+
+        .cta-section h2 {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-section > p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: linear-gradient(135deg, #06c755 0%, #00b341 100%);
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(6, 199, 85, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(6, 199, 85, 0.4);
+        }
+
+        .cta-button svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .cta-note {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .hero {
+                padding: 1.5rem;
+            }
+
+            .hero-stats {
+                gap: 2rem;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+
+            section {
+                padding: 3rem 1.5rem;
+            }
+
+            .about-content {
+                padding: 2rem;
+            }
+
+            .service-card {
+                padding: 1.5rem;
+            }
+
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>ナナフシ<span>.</span></h1>
+            <p class="hero-tagline">占い × 相場 × 映像制作 × Web開発</p>
+            <div class="hero-keywords">
+                <span class="keyword">算命学</span>
+                <span class="keyword">金融占星術</span>
+                <span class="keyword">YouTube運営</span>
+                <span class="keyword">動画編集</span>
+                <span class="keyword">Webアプリ開発</span>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number">1億+</span>
+                    <span class="stat-label">YouTube総再生回数</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">58万</span>
+                    <span class="stat-label">登録者（複数CH計）</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">10年+</span>
+                    <span class="stat-label">映像制作経験</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section>
+        <h2 class="section-title">つくったもの</h2>
+        <div class="portfolio-grid">
+            <div class="portfolio-card">
+                <div class="portfolio-thumb">📊</div>
+                <div class="portfolio-info">
+                    <h3>経済指標ダッシュボード</h3>
+                    <p>雇用統計、CPI、FOMC、要人発言をリアルタイム追跡。トレーダー向け情報集約ツール。</p>
+                    <a href="https://economic-dashboard-six.vercel.app/" target="_blank" class="portfolio-link">サイトを見る →</a>
+                </div>
+            </div>
+
+            <div class="portfolio-card">
+                <div class="portfolio-thumb">🌍</div>
+                <div class="portfolio-info">
+                    <h3>地政学×コモディティ予測</h3>
+                    <p>地政学リスク指数と金・銀・原油価格を連動表示。算命学による相場示唆も搭載。</p>
+                    <a href="https://commodities-dashboard-lnzx.vercel.app" target="_blank" class="portfolio-link">サイトを見る →</a>
+                </div>
+            </div>
+
+            <div class="portfolio-card">
+                <div class="portfolio-thumb">🔮</div>
+                <div class="portfolio-info">
+                    <h3>天中殺チェッカー</h3>
+                    <p>生年月日から天中殺タイプを自動判定。干支・日干も表示する東洋占術ツール。</p>
+                    <a href="https://tenchu-checker.vercel.app/" target="_blank" class="portfolio-link">サイトを見る →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section>
+        <h2 class="section-title">できること</h2>
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">🎬</div>
+                <h3>YouTube・映像制作</h3>
+                <p>企画から撮影、編集、運営まで一貫対応。チャンネル立ち上げ、既存CHの改善、年商1億規模まで成長させた経験あり。</p>
+                <div class="service-tags">
+                    <span class="service-tag">企画立案</span>
+                    <span class="service-tag">動画編集</span>
+                    <span class="service-tag">運営代行</span>
+                    <span class="service-tag">収益化</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">💻</div>
+                <h3>Webアプリ開発</h3>
+                <p>AIとコードを組み合わせて、アイデアを即座に形にします。ダッシュボード、ツール、LP制作など。</p>
+                <div class="service-tags">
+                    <span class="service-tag">Vercel</span>
+                    <span class="service-tag">AI活用</span>
+                    <span class="service-tag">ダッシュボード</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">📈</div>
+                <h3>金融占星術・相場分析</h3>
+                <p>西洋占星術・九星気学・ギャン理論を組み合わせた相場分析。YouTube配信も実施中。</p>
+                <div class="service-tags">
+                    <span class="service-tag">西洋占星術</span>
+                    <span class="service-tag">九星気学</span>
+                    <span class="service-tag">ギャン理論</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">🔮</div>
+                <h3>算命学・鑑定</h3>
+                <p>生年月日から人生の設計図を読み解く。適職、相性、人生の転機、組織の人員配置まで。</p>
+                <div class="service-tags">
+                    <span class="service-tag">算命学</span>
+                    <span class="service-tag">適材適所</span>
+                    <span class="service-tag">組織分析</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section>
+        <h2 class="section-title">経歴</h2>
+        <div class="about-content">
+            <p><span class="highlight">関西学院大学商学部卒</span>→ 上場企業勤務 → 映像制作の世界へ。</p>
+            <p>YouTubeがまだ「YouTuber」という言葉もなかった時代から動画の可能性を見出し、<span class="highlight">複数チャンネルで登録者計58万人、総再生数1億回超</span>を達成。1チャンネルで年商1億円規模の事業に成長させる。</p>
+            <p>その後、算命学と出会い、2,000名以上の鑑定を実施。経営者への人事アドバイスや組織分析も行う。</p>
+            <p>現在は<span class="highlight">「誰かの事業に入って、発信・マーケ・映像・Webを担当する」</span>という働き方を模索中。占いも相場もWebも、「見えないものを形にする」という点で繋がっています。</p>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <h2>お仕事のご相談</h2>
+        <p>YouTube運営、動画制作、Webアプリ開発、占い関連など。<br>まずはお気軽にご連絡ください。</p>
+        <a href="https://lin.ee/XXXXXXX" class="cta-button">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+            </svg>
+            公式LINEで相談する
+        </a>
+        <p class="cta-note">24時間以内に返信いたします</p>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 ナナフシ All Rights Reserved.</p>
+    </footer>
+</body>
+</html>
