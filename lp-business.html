@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI × SNS フォロワー構築コース ── ほっそいおっさん</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Zen+Antique+Soft&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --red: #c0392b;
+    --gold: #b8860b;
+    --gray: #555;
+    --light: #e0d9cc;
+    --mid: #2a2a2a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Serif JP', serif;
+    line-height: 1.95;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 28px; }
+
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: var(--red);
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.75s ease, transform 0.75s ease;
+  }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ── HERO ── */
+  .hero-outer {
+    border-bottom: 2px solid var(--ink);
+    position: relative;
+  }
+
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 28px 72px;
+    max-width: 680px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .hero-upper {
+    position: absolute;
+    top: 52px; left: 28px; right: 28px;
+  }
+
+  .hero-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gray);
+  }
+
+  .hero-eyebrow {
+    font-size: clamp(13px, 2.8vw, 16px);
+    color: var(--gray);
+    line-height: 1.8;
+    margin-bottom: 18px;
+    opacity: 0;
+    animation: up 0.9s 0.3s forwards;
+  }
+
+  .hero-eyebrow strong {
+    color: var(--ink);
+    font-weight: 700;
+    border-bottom: 2px solid var(--red);
+    padding-bottom: 1px;
+  }
+
+  .hero-h1 {
+    font-family: 'Zen Antique Soft', serif;
+    font-size: clamp(40px, 10vw, 88px);
+    font-weight: 400;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: up 1s 0.5s forwards;
+  }
+
+  .hero-h1 .block { display: block; }
+  .hero-h1 .red { color: var(--red); }
+  .hero-h1 .indent { padding-left: 0.5em; }
+
+  .hero-divider {
+    width: 40px;
+    height: 2px;
+    background: var(--ink);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeIn 0.6s 0.9s forwards;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 36px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: up 0.8s 1.1s forwards;
+  }
+
+  .stat { display: flex; flex-direction: column; gap: 3px; }
+
+  .stat-n {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(22px, 4.5vw, 36px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .stat-n small {
+    font-size: 0.5em;
+    color: var(--red);
+    margin-left: 2px;
+  }
+
+  .stat-l {
+    font-size: 14px;
+    color: var(--gray);
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: 28px; right: 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gray);
+    writing-mode: vertical-rl;
+    opacity: 0;
+    animation: fadeIn 1s 1.8s forwards;
+  }
+
+  /* ── GROWTH GRAPH ── */
+  .growth-graph {
+    margin: 36px 0 0;
+    padding: 32px 28px;
+    background: rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.08);
+    opacity: 0;
+    animation: up 0.8s 1.4s forwards;
+  }
+
+  .growth-graph-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+    margin-bottom: 16px;
+  }
+
+  .growth-graph svg {
+    width: 100%;
+    height: auto;
+  }
+
+  /* ── INSIGHT STRIP ── */
+  .insight-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 2px;
+    opacity: 0;
+    animation: up 0.8s 1.6s forwards;
+  }
+
+  .insight-item {
+    background: var(--ink);
+    padding: 20px 16px;
+    text-align: center;
+  }
+
+  .insight-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(16px, 3.5vw, 24px);
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .insight-num small {
+    font-size: 0.5em;
+    color: var(--red);
+  }
+
+  .insight-label {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── SECTION BASE ── */
+  .section {
+    padding: 88px 0;
+    border-top: 1px solid rgba(0,0,0,0.1);
+  }
+
+  h2 {
+    font-family: 'Zen Antique Soft', serif;
+    font-size: clamp(26px, 5.5vw, 46px);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin-bottom: 36px;
+  }
+
+  h2 .red { color: var(--red); }
+  h2 .block { display: block; }
+
+  p {
+    font-size: clamp(16px, 2.8vw, 19px);
+    line-height: 2.05;
+    color: var(--mid);
+    margin-bottom: 22px;
+  }
+
+  p:last-child { margin-bottom: 0; }
+
+  /* ── 01 FUTURE ── */
+  .future-blocks {
+    display: grid;
+    gap: 2px;
+    margin-top: 40px;
+  }
+
+  .future-block {
+    padding: 22px 28px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: clamp(14px, 2.4vw, 16px);
+    line-height: 1.85;
+  }
+
+  .future-block:first-child { background: var(--red); }
+  .future-block:last-child { background: #111; }
+
+  .future-kicker {
+    margin-top: 36px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--gray);
+    border-left: 3px solid var(--red);
+    padding-left: 16px;
+    line-height: 1.9;
+  }
+
+  /* ── 02 ALGO ── */
+  .strikeout-wrap {
+    margin: 36px 0;
+    padding: 28px;
+    border: 1px solid rgba(0,0,0,0.12);
+    position: relative;
+  }
+
+  .strikeout-wrap::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 0; right: 0;
+    height: 1.5px;
+    background: var(--red);
+    opacity: 0.65;
+  }
+
+  .strikeout-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    list-style: none;
+  }
+
+  .strikeout-list li {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 17px;
+    color: rgba(0,0,0,0.6);
+    text-decoration: line-through;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+  }
+
+  .conclusion-box {
+    margin-top: 36px;
+    padding: 40px 36px;
+    background: var(--ink);
+    color: var(--paper);
+    text-align: center;
+  }
+
+  .conclusion-box p {
+    font-family: 'Zen Antique Soft', serif;
+    font-size: clamp(19px, 3.8vw, 30px);
+    line-height: 1.65;
+    color: var(--paper);
+    margin-bottom: 0;
+  }
+
+  .conclusion-box em { font-style: normal; color: #e8c87a; }
+
+  .conclusion-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: rgba(255,255,255,0.3);
+    margin-top: 20px;
+    display: block;
+  }
+
+  /* ── BUZZ vs FOLLOW ── */
+  .buzz-section {
+    padding: 28px 32px;
+    background: rgba(0,0,0,0.03);
+    border-left: 4px solid var(--gold);
+    margin: 36px 0;
+  }
+
+  .buzz-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .buzz-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin: 20px 0;
+  }
+
+  .buzz-col {
+    padding: 20px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .buzz-col-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .buzz-col .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 700;
+    color: white;
+    line-height: 1.2;
+  }
+
+  .buzz-col .num small { font-size: 0.5em; color: var(--red); }
+
+  .buzz-col .desc {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  .buzz-col:last-child {
+    background: var(--red);
+  }
+
+  .buzz-col:last-child .buzz-col-title {
+    color: rgba(255,255,255,0.6);
+  }
+
+  .buzz-col:last-child .desc {
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* ── WEAPON ── */
+  .weapon-intro { margin-bottom: 36px; }
+
+  .osaru-box {
+    padding: 28px 32px;
+    background: rgba(0,0,0,0.03);
+    border-left: 4px solid var(--gold);
+    margin: 36px 0;
+  }
+
+  .osaru-box p {
+    font-size: 15px;
+    line-height: 2;
+    color: var(--mid);
+    margin-bottom: 0;
+  }
+
+  .osaru-box .osaru-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 36px 0;
+    font-size: 14px;
+  }
+
+  .compare-table thead tr {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .compare-table thead th {
+    padding: 16px 20px;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+  }
+
+  .compare-table thead th:last-child { background: var(--red); }
+
+  .compare-table tbody tr {
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .compare-table tbody tr:last-child { border-bottom: none; }
+
+  .compare-table tbody td {
+    padding: 18px 20px;
+    vertical-align: top;
+    line-height: 1.75;
+    color: var(--mid);
+  }
+
+  .compare-table tbody td:first-child {
+    color: var(--gray);
+    font-size: 13px;
+    border-right: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .compare-table tbody td:last-child {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .compare-table tbody tr:nth-child(odd) {
+    background: rgba(0,0,0,0.018);
+  }
+
+  .weapon-kicker {
+    margin-top: 36px;
+    padding: 28px 32px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: clamp(14px, 2.4vw, 16px);
+    line-height: 1.85;
+    border-left: 4px solid var(--red);
+  }
+
+  .weapon-kicker strong { color: #e8c87a; }
+
+  /* ── REPRODUCIBILITY ── */
+  .repro-grid {
+    display: grid;
+    gap: 2px;
+    margin: 36px 0;
+  }
+
+  .repro-card {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    background: rgba(0,0,0,0.03);
+  }
+
+  .repro-card:nth-child(3) {
+    background: rgba(192,57,43,0.06);
+  }
+
+  .repro-badge {
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 10px;
+    gap: 4px;
+  }
+
+  .repro-card:nth-child(3) .repro-badge {
+    background: var(--red);
+  }
+
+  .repro-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(18px, 3.5vw, 24px);
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+  }
+
+  .repro-num small { font-size: 0.5em; }
+
+  .repro-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  .repro-body {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .repro-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .repro-desc {
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.7;
+    margin-bottom: 0;
+  }
+
+  /* ── CURRICULUM ── */
+  .curr-list {
+    margin: 36px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .curr-item {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 16px;
+    align-items: start;
+    padding: 18px 0;
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .curr-item:first-child { border-top: none; }
+
+  .curr-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--red);
+    padding-top: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .curr-text { font-size: 15px; line-height: 1.75; color: var(--mid); }
+  .curr-text strong { color: var(--ink); font-weight: 700; }
+
+  .not-box {
+    padding: 28px 32px;
+    border: 1px dashed rgba(0,0,0,0.18);
+    margin-top: 40px;
+  }
+
+  .not-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gray);
+    margin-bottom: 16px;
+  }
+
+  .not-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .not-items li {
+    font-size: 14px;
+    color: var(--gray);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .not-items li::before {
+    content: '──';
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--light);
+    flex-shrink: 0;
+  }
+
+  .not-note {
+    font-size: 14px;
+    color: #555;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    padding-top: 16px;
+    margin-bottom: 0;
+    line-height: 1.9;
+  }
+
+  /* ── TOOLS ── */
+  .tools-intro {
+    font-size: clamp(17px, 3.2vw, 22px);
+    font-family: 'Zen Antique Soft', serif;
+    font-weight: 400;
+    line-height: 1.65;
+    margin-bottom: 36px;
+    color: var(--ink);
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin: 36px 0;
+  }
+
+  .tool-card {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 22px 24px;
+  }
+
+  .tool-card:nth-child(5) { grid-column: span 2; }
+
+  .tool-idx {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 0.3em;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .tool-name { font-size: 15px; font-weight: 700; line-height: 1.4; }
+
+  .zero-banner {
+    margin-top: 2px;
+    padding: 24px 28px;
+    background: var(--red);
+    color: white;
+    font-size: clamp(15px, 2.6vw, 18px);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.65;
+  }
+
+  /* ── TESTIMONIALS ── */
+  .testi-grid {
+    display: grid;
+    gap: 2px;
+    margin: 36px 0;
+  }
+
+  .testi {
+    padding: 28px 32px;
+    background: rgba(0,0,0,0.03);
+    border-left: 4px solid var(--red);
+  }
+
+  .testi p {
+    font-size: 15px;
+    line-height: 1.95;
+    color: var(--mid);
+    margin-bottom: 14px;
+  }
+
+  .testi-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+  }
+
+  .driver-note {
+    margin-top: 36px;
+    padding: 28px 32px;
+    border: 2px solid var(--ink);
+    position: relative;
+  }
+
+  .driver-note::before {
+    content: '── ほっそいおっさんより';
+    position: absolute;
+    top: -11px; left: 20px;
+    background: var(--paper);
+    padding: 0 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--red);
+  }
+
+  .driver-note p { font-size: 15px; margin-bottom: 0; line-height: 2; }
+
+  /* ── FLOW ── */
+  .phases {
+    display: grid;
+    gap: 2px;
+    margin: 36px 0;
+  }
+
+  .phase {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    align-items: stretch;
+  }
+
+  .phase-badge {
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 10px;
+    gap: 8px;
+  }
+
+  .phase:nth-child(2) .phase-badge { background: #1f1f1f; }
+  .phase:nth-child(3) .phase-badge { background: var(--red); }
+
+  .phase-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.15em;
+  }
+
+  .phase-period {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    writing-mode: vertical-rl;
+    letter-spacing: 0.15em;
+  }
+
+  .phase-body {
+    padding: 24px 28px;
+    background: rgba(0,0,0,0.04);
+  }
+
+  .phase:nth-child(2) .phase-body { background: rgba(0,0,0,0.06); }
+  .phase:nth-child(3) .phase-body { background: rgba(192,57,43,0.06); }
+
+  .phase-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .phase-desc { font-size: 16px; color: #444; margin-bottom: 0; line-height: 1.8; }
+
+  .guarantee-strip {
+    margin-top: 2px;
+    padding: 20px 24px;
+    background: rgba(184,134,11,0.07);
+    border: 1px solid rgba(184,134,11,0.28);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .g-icon { font-size: 22px; flex-shrink: 0; }
+
+  .guarantee-strip p {
+    font-size: 14px;
+    color: #4a3800;
+    margin-bottom: 0;
+    line-height: 1.75;
+  }
+
+  /* ── HONEST ── */
+  .honest-box {
+    margin-top: 36px;
+    padding: 44px 40px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .honest-box h3 {
+    font-family: 'Zen Antique Soft', serif;
+    font-size: clamp(20px, 3.8vw, 30px);
+    color: var(--paper);
+    margin-bottom: 22px;
+    font-weight: 400;
+  }
+
+  .honest-box p {
+    color: rgba(255,255,255,0.85);
+    font-size: 16px;
+    margin-bottom: 18px;
+    line-height: 2.05;
+  }
+
+  .honest-box p:last-child { margin-bottom: 0; }
+  .honest-box .hl { color: #e8c87a; font-weight: 700; }
+
+  /* ── APPLE PRICING ── */
+  .price-section {
+    background: var(--ink);
+    padding: 96px 0;
+  }
+
+  .price-mono {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  .price-h2 {
+    font-family: 'Zen Antique Soft', serif;
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 400;
+    color: var(--paper);
+    line-height: 1.25;
+    margin-bottom: 16px;
+  }
+
+  .price-h2 .red { color: #e87060; }
+
+  .price-lead {
+    font-size: 16px;
+    color: rgba(255,255,255,0.7);
+    line-height: 2;
+    margin-bottom: 48px;
+  }
+
+  /* Apple-style comparison */
+  .apple-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .plan-card {
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 40px 28px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .plan-card.recommended {
+    border-color: var(--red);
+    background: rgba(192,57,43,0.08);
+  }
+
+  .plan-card.recommended::before {
+    content: 'RECOMMENDED';
+    position: absolute;
+    top: -1px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--red);
+    color: white;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    padding: 4px 16px;
+  }
+
+  .plan-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 12px;
+  }
+
+  .plan-price {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(32px, 7vw, 48px);
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .plan-price sup {
+    font-size: 0.4em;
+    vertical-align: super;
+  }
+
+  .plan-tax {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.08em;
+    margin-bottom: 28px;
+  }
+
+  .plan-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex-grow: 1;
+  }
+
+  .plan-features li {
+    font-size: 15px;
+    color: rgba(255,255,255,0.8);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.6;
+  }
+
+  .plan-features li .check {
+    color: #4ade80;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+
+  .plan-features li .dash {
+    color: rgba(255,255,255,0.15);
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+
+  .plan-features li.off {
+    color: rgba(255,255,255,0.2);
+  }
+
+  .plan-cta {
+    display: block;
+    margin-top: 28px;
+    padding: 16px;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+
+  .plan-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .plan-cta.outline {
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    background: transparent;
+  }
+
+  .plan-cta.solid {
+    background: var(--red);
+    color: white;
+    border: 1px solid var(--red);
+  }
+
+  .price-note {
+    margin-top: 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.05em;
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  .seats-alert {
+    margin-top: 28px;
+    padding: 16px 20px;
+    border: 1px solid rgba(192,57,43,0.45);
+    background: rgba(192,57,43,0.1);
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    color: #ff9b8e;
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    background: var(--red);
+    padding: 96px 0;
+    text-align: center;
+  }
+
+  .cta-h2 {
+    font-family: 'Zen Antique Soft', serif;
+    font-size: clamp(26px, 5.5vw, 46px);
+    font-weight: 400;
+    color: white;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+
+  .cta-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.72);
+    line-height: 2;
+    margin-bottom: 0;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    margin-top: 40px;
+    padding: 20px 56px;
+    background: white;
+    color: var(--red);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 32px rgba(0,0,0,0.2);
+  }
+
+  .cta-honest {
+    display: block;
+    margin-top: 20px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── COURSE LINK ── */
+  .other-course {
+    padding: 48px 0;
+    text-align: center;
+    background: var(--paper);
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .other-course p {
+    font-size: 14px;
+    color: var(--gray);
+    margin-bottom: 12px;
+  }
+
+  .other-course a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--red);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--red);
+    padding-bottom: 2px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    padding: 64px 0;
+    text-align: center;
+    color: rgba(255,255,255,0.75);
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .footer-name {
+    font-family: 'Zen Antique Soft', serif;
+    font-size: 22px;
+    color: white;
+    margin-bottom: 6px;
+  }
+
+  .footer-yt {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 28px;
+    line-height: 1.8;
+  }
+
+  .footer-tags {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    font-size: 16px;
+    margin-bottom: 28px;
+    opacity: 0.4;
+  }
+
+  .footer-prayer { font-size: 13px; line-height: 2.2; opacity: 0.32; }
+
+  .footer-prayer .namu {
+    font-family: 'Zen Antique Soft', serif;
+    font-size: 17px;
+    color: rgba(255,255,255,0.48);
+    display: block;
+    margin-top: 4px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes up {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 520px) {
+    .tools-grid { grid-template-columns: 1fr; }
+    .tool-card:nth-child(5) { grid-column: span 1; }
+    .phase { grid-template-columns: 60px 1fr; }
+    .price-card { padding: 32px 22px; }
+    .honest-box { padding: 32px 22px; }
+    .hero-stats { gap: 20px; }
+    .conclusion-box { padding: 32px 24px; }
+    .apple-compare { grid-template-columns: 1fr; }
+    .plan-card.recommended::before { top: -1px; }
+    .buzz-compare { grid-template-columns: 1fr; }
+    .repro-card { grid-template-columns: 80px 1fr; }
+    .insight-strip { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero-outer">
+  <div class="hero">
+    <div class="hero-upper">
+      <span class="hero-tag">AI × SNS — FOLLOWER GROWTH COURSE / FOR BUSINESS</span>
+    </div>
+
+    <p class="hero-eyebrow">
+      拘束13時間。通勤5時間。<br>
+      それでも、<strong>約50日で1.5万フォロワーできた。</strong>
+    </p>
+
+    <h1 class="hero-h1">
+      <span class="block">AI × SNS</span>
+      <span class="block indent red">フォロワー</span>
+      <span class="block indent">構築コース</span>
+    </h1>
+
+    <div class="hero-divider"></div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-n">15,000<small>+</small></div>
+        <div class="stat-l">Instagramフォロワー / 約40日</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">58<small>万人</small></div>
+        <div class="stat-l">YouTube登録者（2CH・10年）</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">1<small>億+再生</small></div>
+        <div class="stat-l">長尺のみ（1CH）</div>
+      </div>
+    </div>
+
+    <!-- YouTube Analytics Proof -->
+    <div style="margin:36px 0 0;border:1px solid rgba(0,0,0,0.08);border-radius:4px;overflow:hidden;">
+      <img src="yt-analytics.png" alt="YouTube Studio アナリティクス ── 総再生1億回超" style="width:100%;display:block;">
+      <div style="padding:10px 16px;background:rgba(0,0,0,0.03);font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--gray);letter-spacing:0.05em;">YouTube Studio ── 1CH・総再生1億回超</div>
+    </div>
+
+    <!-- Instagram Proof -->
+    <div style="margin:36px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:2px;">
+      <div style="border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,0.08);">
+        <img src="ig-profile.jpeg" alt="@hossoiossan プロフィール ── フォロワー1.5万人" style="width:100%;height:100%;display:block;object-fit:cover;object-position:top;">
+      </div>
+      <div style="border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,0.08);">
+        <img src="ig-growth.jpeg" alt="フォロワー増加 14,361人 +914.9%" style="width:100%;height:100%;display:block;object-fit:cover;object-position:top;">
+      </div>
+    </div>
+
+    <!-- Growth Graph SVG -->
+    <div class="growth-graph">
+      <div class="growth-graph-title">FOLLOWER GROWTH ── @hossoiossan</div>
+      <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grid lines -->
+        <line x1="60" y1="20" x2="60" y2="170" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
+        <line x1="60" y1="170" x2="580" y2="170" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+        <line x1="60" y1="120" x2="580" y2="120" stroke="rgba(0,0,0,0.05)" stroke-width="1" stroke-dasharray="4"/>
+        <line x1="60" y1="70" x2="580" y2="70" stroke="rgba(0,0,0,0.05)" stroke-width="1" stroke-dasharray="4"/>
+        <line x1="60" y1="20" x2="580" y2="20" stroke="rgba(0,0,0,0.05)" stroke-width="1" stroke-dasharray="4"/>
+
+        <!-- Y axis labels: 0〜15,000 -->
+        <text x="55" y="174" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(0,0,0,0.5)">0</text>
+        <text x="55" y="124" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(0,0,0,0.5)">5,000</text>
+        <text x="55" y="74" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(0,0,0,0.5)">10,000</text>
+        <text x="55" y="24" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(0,0,0,0.5)">15,000</text>
+
+        <!-- X axis labels: 2/3→2/7→2/13→2/23→3/17→3/23 (49日) -->
+        <text x="80" y="188" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(0,0,0,0.5)">2/3</text>
+        <text x="119" y="188" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(0,0,0,0.5)">2/7</text>
+        <text x="178" y="188" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(0,0,0,0.5)">2/13</text>
+        <text x="276" y="188" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(0,0,0,0.5)">2/23</text>
+        <text x="490" y="188" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(0,0,0,0.5)">3/17</text>
+        <text x="560" y="188" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(0,0,0,0.5)">3/23</text>
+
+        <!-- Growth curve: 実データ反映
+             2/3(0日,~30人)→2/7(4日,~100)→2/13(10日,4000)→2/23(20日,8500)→3/17(42日,13000)→3/23(49日,15000)
+             Y: 170-(value/15000)*150
+             x=80+(day/49)*480 -->
+        <path d="M80,170 L119,169 Q148,157 178,130 Q225,96 276,85 Q390,48 490,40 Q525,28 560,20"
+              fill="none" stroke="#c0392b" stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- Area fill -->
+        <path d="M80,170 L119,169 Q148,157 178,130 Q225,96 276,85 Q390,48 490,40 Q525,28 560,20 L560,170 L80,170 Z"
+              fill="url(#redGrad)" opacity="0.15"/>
+
+        <defs>
+          <linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c0392b"/>
+            <stop offset="100%" stop-color="#c0392b" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Data points -->
+        <circle cx="80" cy="170" r="3" fill="#c0392b"/>
+        <circle cx="119" cy="169" r="3" fill="#c0392b"/>
+        <circle cx="178" cy="130" r="3" fill="#c0392b"/>
+        <circle cx="276" cy="85" r="3" fill="#c0392b"/>
+        <circle cx="490" cy="40" r="3" fill="#c0392b"/>
+        <circle cx="560" cy="20" r="4.5" fill="#c0392b" stroke="white" stroke-width="2"/>
+
+        <!-- Now label -->
+        <text x="560" y="12" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="700" fill="#c0392b">15,000</text>
+      </svg>
+    </div>
+
+    <!-- Insight Numbers Strip -->
+    <div class="insight-strip">
+      <div class="insight-item">
+        <div class="insight-num">3,000,000</div>
+        <div class="insight-label">閲覧数</div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-num">820,000</div>
+        <div class="insight-label">リーチ</div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-num">100,000</div>
+        <div class="insight-label">いいね</div>
+      </div>
+    </div>
+
+    <div class="hero-scroll-hint">scroll ↓</div>
+  </div>
+</div>
+
+
+<!-- 01 / 1年後には当たり前になる -->
+<section class="section reveal">
+  <div class="wrap">
+    <span class="mono">01 — NEAR FUTURE</span>
+    <h2>1年後には、<br><span class="red">当たり前になる。</span></h2>
+
+    <p>僕はタイピングしてない。<br>
+    AIに喋らせるツールもClaude Codeで作ってる。<br>だから会話するだけで台本もツールもサイトも、全部できていく。</p>
+
+    <p>こんなん、知ってるか知らんかの差でしかない。</p>
+
+    <div class="future-blocks">
+      <div class="future-block">でも1年後には、みんなやり出す。当たり前になる。</div>
+      <div class="future-block">その前に動いた人間が、頭一個ぶん抜ける。</div>
+      <div class="future-block">早いもん勝ち。知ってから動いた人が、勝つ。</div>
+    </div>
+
+    <div class="future-kicker">
+      ジャンルは関係ない。<br>
+      仕組みの話をします。
+    </div>
+  </div>
+</section>
+
+
+<!-- 02 / アルゴリズムはどうでもいい -->
+<section class="section reveal">
+  <div class="wrap">
+    <span class="mono">02 — PHILOSOPHY</span>
+    <h2>アルゴリズムは、<br><span class="red">どうでもいい。</span></h2>
+
+    <p>タイトル、説明欄、タグ、競合分析、投稿時間。<br>銀盾2枚取る過程で、全部やった。</p>
+    <p>やり切った上での結論。</p>
+
+    <div class="strikeout-wrap">
+      <ul class="strikeout-list">
+        <li>タイトル最適化</li>
+        <li>説明欄SEO</li>
+        <li>タグ設計</li>
+        <li>競合分析</li>
+        <li>投稿時間</li>
+        <li>サムネA/Bテスト</li>
+      </ul>
+    </div>
+
+    <p>SNS側のAIはすでに優秀やから、<br>細かいことはプラットフォーム側のAIに任せたらええ。</p>
+
+    <p>それより大事なことがある。<br>
+    人間は、人の心を動かすことに集中したらいい。<br>
+    AIのことはAIに任せたらいい。<br>
+    Claude Codeで台本を作ると、AIにピックアップされる台本が作れる。AIのことはAIが一番わかってる。</p>
+
+    <div class="conclusion-box">
+      <p>僕らがやることは一つ。<br>
+      人の心を動かして、<em>アクション起こしてもらう。</em><br>
+      それだけでいい。</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- 03 / バズる動画とフォロワーが増える動画は違う -->
+<section class="section reveal">
+  <div class="wrap">
+    <span class="mono">03 — INSIGHT</span>
+    <h2>バズる動画と<br><span class="red">フォロワーが増える動画は違う。</span></h2>
+
+    <p>約40日で300万回閲覧。リーチ82万人。<br>
+    でもバズった動画がフォロワーを一番増やしたわけじゃない。</p>
+
+    <div class="buzz-section">
+      <span class="buzz-title">── ACTUAL DATA</span>
+      <p style="font-size:14px;color:var(--mid);margin-bottom:16px;line-height:1.9;">
+        再生数が一番多い動画と、フォロワーが一番増えた動画は別物だった。<br>
+        「見られる」と「フォローされる」は、まったく違うアクション。
+      </p>
+
+      <div class="buzz-compare">
+        <div class="buzz-col">
+          <span class="buzz-col-title">バズった動画</span>
+          <div class="num">100<small>万再生</small></div>
+          <div class="desc">見られはするけど<br>フォローにはつながりにくい</div>
+        </div>
+        <div class="buzz-col">
+          <span class="buzz-col-title">フォロワーが増えた動画</span>
+          <div class="num">+2,000<small>人/本</small></div>
+          <div class="desc">再生数は少なくても<br>「この人を追いたい」と思わせる</div>
+        </div>
+      </div>
+
+      <p style="font-size:14px;color:var(--mid);margin-bottom:0;line-height:1.9;">
+        この差を知ってるかどうかで、戦い方が変わる。<br>
+        バズを追うんじゃなくて、フォロワーが増える投稿を狙って打つ。<br>
+        このコースでは、そのデータの読み方と設計を全部渡します。
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- 04 / 再現性 -->
+<section class="section reveal">
+  <div class="wrap">
+    <span class="mono">04 — REPRODUCIBILITY</span>
+    <h2>伸びない経験もしてきた。<br><span class="red">だからわかる。</span></h2>
+
+    <p>YouTube 2チャンネルで計58万人。1つは金融、もう1つはビューティー系。<br>
+    占いの発信で2ヶ月で2,000人超え。<br>
+    ほっそいおっさんで約50日で15,000人。</p>
+
+    <p>これは結果がわかりやすいアカウントだけ並べた。<br>
+    実際、伸びない経験も、狙ってバズらせた経験も、狙って伸ばした経験もある。<br>
+    全部やったからこそ、何が効いて何が効かんかがわかる。</p>
+
+    <div class="repro-grid">
+      <div class="repro-card">
+        <div class="repro-badge">
+          <div class="repro-num">58<small>万</small></div>
+          <div class="repro-label">SUBSCRIBERS</div>
+        </div>
+        <div class="repro-body">
+          <div class="repro-title">YouTube（2CH / 10年）</div>
+          <p class="repro-desc">金融 × 地政学 + ビューティー系。総再生1億回超</p>
+        </div>
+      </div>
+      <div class="repro-card">
+        <div class="repro-badge">
+          <div class="repro-num">2,000<small>+</small></div>
+          <div class="repro-label">2 MONTHS</div>
+        </div>
+        <div class="repro-body">
+          <div class="repro-title">占い（Instagram）</div>
+          <p class="repro-desc">占い発信で2ヶ月で2,000人超え</p>
+        </div>
+      </div>
+      <div class="repro-card">
+        <div class="repro-badge">
+          <div class="repro-num">15,000<small>+</small></div>
+          <div class="repro-label">~50 DAYS</div>
+        </div>
+        <div class="repro-body">
+          <div class="repro-title">ほっそいおっさん（Instagram）</div>
+          <p class="repro-desc">政治 × AI × 金融。開設約50日で15,000人</p>
+        </div>
+      </div>
+    </div>
+
+    <p>再現性がある。<br>仕組みを渡すから、あとはあなたが動くだけ。</p>
+  </div>
+</section>
+
+
+<!-- 05 / WEAPON -->
+<section class="section reveal">
+  <div class="wrap">
+    <span class="mono">05 — WEAPON</span>
+    <h2>使ってるツールで、<br><span class="red">差がつく。</span></h2>
+
+    <div class="weapon-intro">
+      <p>Xを見てたら、「月収○○万！」のAIマーケターたちが毎日誰かを推してる。<br>
+      Gemini × NotebookLM。Antigravityの遠隔操作。</p>
+      <p>すごい人たちがすごいって言ってる。それは本当にすごいんやと思う。</p>
+    </div>
+
+    <p>その上で言う。</p>
+
+    <p>今話題になってるAIツールは、<br>Claude Codeでできることの、一部でしかない。</p>
+
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>世間で話題のAIツール</th>
+          <th>Claude Code</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>毎回ゼロから資料を渡して質問する</td>
+          <td>あなたの判断基準・勝ちパターンを記憶し続ける</td>
+        </tr>
+        <tr>
+          <td>分析して終わり、テキストが返るだけ</td>
+          <td>分析→台本→ツール→サイト公開まで1本で完結</td>
+        </tr>
+        <tr>
+          <td>使うたびにリセット</td>
+          <td>使うほど賢くなる「育つ参謀」</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="weapon-kicker">
+      どっちもすごいツールです。本当に。<br>
+      ただ、<strong>格が違う。</strong><br><br>
+      Claude Codeのヤバさに気づき出したら、みんなこっちに流れてくる。<br>
+      数ヶ月もかからんと思う。<br>
+      1年後に当たり前になる前に、今動いた人が頭一個抜ける。それはこのツールでも同じ話。
+    </div>
+  </div>
+</section>
+
+
+<!-- 06 / 2ヶ月で全部渡します -->
+<section class="section reveal">
+  <div class="wrap">
+    <span class="mono">06 — CURRICULUM</span>
+    <h2>初月で土台を作り、<span class="red">継続で伸ばす。</span></h2>
+
+    <p>AIに台本を任せて、1日3〜5本。<br>それを無理なく回せる体制を作ります。</p>
+
+    <p>調べもの、裏取り、ファクトチェック。全部AIと一緒にやるから、ひとりで抱え込む時間がなくなる。</p>
+
+    <p>コメントが来る投稿の設計、ジャンルの選び方、市場タイミングの見極め、SNSでの立ち回り方。僕がやってきたことを、2ヶ月で全部渡します。出し惜しみはしない。</p>
+
+    <div class="curr-list">
+      <div class="curr-item">
+        <span class="curr-num">01</span>
+        <div class="curr-text"><strong>Claude Code 環境構築</strong>（Win / Mac 両対応）</div>
+      </div>
+      <div class="curr-item">
+        <span class="curr-num">02</span>
+        <div class="curr-text"><strong>AIでの台本・投稿の量産体制づくり</strong></div>
+      </div>
+      <div class="curr-item">
+        <span class="curr-num">03</span>
+        <div class="curr-text"><strong>コメントしたくなる投稿の設計</strong></div>
+      </div>
+      <div class="curr-item">
+        <span class="curr-num">04</span>
+        <div class="curr-text"><strong>1日3〜5本を無理なく回す仕組み</strong></div>
+      </div>
+      <div class="curr-item">
+        <span class="curr-num">05</span>
+        <div class="curr-text"><strong>AIを使ったリサーチとファクトチェック</strong></div>
+      </div>
+      <div class="curr-item">
+        <span class="curr-num">06</span>
+        <div class="curr-text"><strong>ジャンル選定と市場タイミングの見極め</strong></div>
+      </div>
+      <div class="curr-item">
+        <span class="curr-num">07</span>
+        <div class="curr-text"><strong>複数SNSへの同時投稿の仕組みづくり</strong></div>
+      </div>
+      <div class="curr-item">
+        <span class="curr-num">08</span>
+        <div class="curr-text"><strong>SNS上での立ち回り方</strong></div>
+      </div>
+    </div>
+
+    <div class="not-box">
+      <div class="not-title">モニター条件</div>
+      <ul class="not-items">
+        <li>成功事例として使わせてもらいます（年代・ジャンル・成長推移などざっくりデータ）</li>
+        <li>ビフォーアフターのスクショ掲載OK（顔・名前は出しません）</li>
+        <li>3ヶ月目に簡単な感想をいただきます</li>
+        <li>お支払いは銀行振込のみ</li>
+      </ul>
+      <p class="not-note">僕も本気でやります。<br>だから、本気で取り組んでくれる人とやりたい。</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- 07 / 全部トラックの中で作った -->
+<section class="section reveal">
+  <div class="wrap">
+    <span class="mono">07 — PROOF OF CONCEPT</span>
+    <h2>全部、<span class="red">トラックの中</span>で作った。</h2>
+
+    <p class="tools-intro">AIと喋るだけで、こんなもんが作れる。<br>
+    全部、運転の合間にスマホで指示出して作った。このLPも。</p>
+
+    <div class="tools-grid">
+      <div class="tool-card">
+        <span class="tool-idx">TOOL 01</span>
+        <div class="tool-name">経済指標ダッシュボード</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-idx">TOOL 02</span>
+        <div class="tool-name">地政学×コモディティ予測</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-idx">TOOL 03</span>
+        <div class="tool-name">投資詐欺チェッカー</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-idx">TOOL 04</span>
+        <div class="tool-name">SNS投稿抽出ツール</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-idx">TOOL 05</span>
+        <div class="tool-name">リールトピック収集ツール</div>
+      </div>
+    </div>
+
+    <div class="zero-banner">
+      プログラミングの知識、ゼロ。<br>全部、AIとの会話だけで作った。
+    </div>
+  </div>
+</section>
+
+
+<!-- 08 / 50代・60代でもできた -->
+<section class="section reveal">
+  <div class="wrap">
+    <span class="mono">08 — TESTIMONIALS</span>
+    <h2>50代・60代でも、<span class="red">できた。</span></h2>
+
+    <p>0期生に50代・60代がいる。Claude Codeの環境構築から始めた人たち。<br>
+    「AIって難しそうで……」って言ってた人が、AIに台本作ってもらって楽しんで続けてる。</p>
+
+    <div class="testi-grid">
+      <div class="testi">
+        <p>正直、最初はスマホの使い方から教えてもらうレベルでした。でもAIが台本作ってくれるから、たくさんできる。楽しいから続く。気づいたらフォロワー増えてた。</p>
+        <div class="testi-meta">受講生 ── 50代 男性</div>
+      </div>
+      <div class="testi">
+        <p>定年後に何か始めたくて。難しいと思ってたけど、AIが台本作ってくれるから楽しくてしゃあない。思ってたより全然いけました。</p>
+        <div class="testi-meta">受講生 ── 60代 男性</div>
+      </div>
+    </div>
+
+    <div class="driver-note">
+      <p>僕は拘束13時間、通勤往復5時間のトラック運転手。<br>
+      それでもできた。<br>
+      だから、きっとあなたにもできる。</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- 09 / 2ヶ月の流れ -->
+<section class="section reveal">
+  <div class="wrap">
+    <span class="mono">09 — PROGRAM FLOW</span>
+    <h2>サポートの<span class="red">流れ。</span></h2>
+
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-badge">
+          <span class="phase-num">01</span>
+          <span class="phase-period">初月</span>
+        </div>
+        <div class="phase-body">
+          <div class="phase-name">AI導入サポート</div>
+          <p class="phase-desc">Claude Code環境構築から、台本の作り方、投稿の仕組みまで。Zoomで一緒に手を動かしながら全部教えます。</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-badge">
+          <span class="phase-num">02</span>
+          <span class="phase-period">2ヶ月目〜</span>
+        </div>
+        <div class="phase-body">
+          <div class="phase-name">SNS成長コンサル</div>
+          <p class="phase-desc">投稿添削・週1 Zoom・月次レポート。量を出しながら精度を上げていきます。</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-badge">
+          <span class="phase-num">03</span>
+          <span class="phase-period">継続</span>
+        </div>
+        <div class="phase-body">
+          <div class="phase-name">成果が出るまで</div>
+          <p class="phase-desc">フォロワー保証あり。未達ならサポート延長。成果が出るまで付き合います。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="guarantee-strip">
+      <div class="g-icon">&#x1f6e1;</div>
+      <p><strong>フォロワー保証あり。</strong>プラットフォームとジャンルによって目標数字が変わるので、詳細はLINEで個別に話しましょう。</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- 10 / 成果が出なかったら -->
+<section class="section reveal">
+  <div class="wrap">
+    <span class="mono">10 — GUARANTEE</span>
+    <h2>成果が出なかったら、<span class="red">どうなる？</span></h2>
+
+    <div class="honest-box">
+      <h3>正直に言います。</h3>
+      <p>返金保証はつけていません。</p>
+      <p>理由は一つ。ノウハウを2ヶ月で全部渡し切るから。出し惜しみしない。<br>全部渡したら、返すものが残らない。</p>
+      <p>その代わり。<br>
+      成果が出るまで<span class="hl">サポートを延長</span>します。<br>
+      とことん付き合います。</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- 11 / 価格（Apple風2段階比較） -->
+<section class="price-section reveal">
+  <div class="wrap">
+    <span class="price-mono">11 — PRICING</span>
+    <h2 class="price-h2">料金</h2>
+    <p class="price-lead">モニター価格で提供しています。</p>
+
+    <div class="apple-compare">
+      <!-- 初月 -->
+      <div class="plan-card">
+        <div class="plan-name">初月 ── AI導入サポート</div>
+        <div style="display:inline-block;background:var(--red);color:white;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;letter-spacing:0.15em;padding:5px 14px;margin-bottom:12px;">モニター価格</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:rgba(255,255,255,0.85);text-decoration:line-through;margin-bottom:4px;">¥300,000</div>
+        <div class="plan-price"><sup>¥</sup>150,000</div>
+        <div class="plan-tax">税込</div>
+        <ul class="plan-features">
+          <li><span class="check">&#10003;</span> Claude Code環境構築（Win/Mac）</li>
+          <li><span class="check">&#10003;</span> Claude Codeの使い方を一緒にやりながら習得</li>
+          <li><span class="check">&#10003;</span> アカウント設計</li>
+          <li><span class="check">&#10003;</span> AI台本生成の方法</li>
+          <li><span class="check">&#10003;</span> 投稿テンプレートの作り方</li>
+          <li><span class="check">&#10003;</span> 週1 Zoom（一緒に手を動かします）</li>
+          <li><span class="check">&#10003;</span> LINEサポート（24時間以内返答）</li>
+        </ul>
+        <p style="font-size:12px;color:rgba(255,255,255,0.35);margin-top:16px;line-height:1.7;">1ヶ月で十分と思えるくらいには教えます。<br>継続は「まだ一緒にやりたい」って人だけ。</p>
+      </div>
+
+      <!-- 2ヶ月目〜 -->
+      <div class="plan-card">
+        <div class="plan-name">2ヶ月目〜 ── SNS成長コンサル</div>
+        <div style="display:inline-block;background:var(--red);color:white;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;letter-spacing:0.15em;padding:5px 14px;margin-bottom:12px;">モニター価格</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:rgba(255,255,255,0.85);text-decoration:line-through;margin-bottom:4px;">¥100,000 /月</div>
+        <div class="plan-price"><sup>¥</sup>50,000<small style="font-size:0.35em;color:rgba(255,255,255,0.4);margin-left:4px;">/月</small></div>
+        <div class="plan-tax">税込 ── いつでも解約OK</div>
+        <ul class="plan-features">
+          <li><span class="check">&#10003;</span> 投稿添削 週3本</li>
+          <li><span class="check">&#10003;</span> 週1 Zoom（30〜60分）</li>
+          <li><span class="check">&#10003;</span> LINEサポート（24時間以内返答）</li>
+          <li><span class="check">&#10003;</span> 月次レポート（数字の振り返り）</li>
+          <li><span class="check">&#10003;</span> 3ヶ月に1回リアルの会</li>
+          <li><span class="check">&#10003;</span> フォロワー保証あり</li>
+          <li><span class="check">&#10003;</span> 成果が出るまでサポート延長</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="price-note">銀行振込のみ</p>
+    <a href="https://lin.ee/rQnOtJX" class="plan-cta solid" style="max-width:400px;margin:28px auto 0;display:block;">LINE で申し込む</a>
+    <div class="seats-alert">&#9654; モニター枠 ── 若干名 ── 定員に達し次第、即終了</div>
+  </div>
+</section>
+
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="wrap">
+    <h2 class="cta-h2">「コース希望」と<br>LINEで送ってください。</h2>
+    <p class="cta-sub">まず話を聞いてもらって、合うと思ったら進めてください。<br>向いてないと思ったら、正直に言います。</p>
+    <a href="https://lin.ee/rQnOtJX" class="cta-btn">LINE で申し込む</a>
+    <span class="cta-honest">ご縁のある方と、丁寧にやらせてもらいます。</span>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="footer-name">ほっそいおっさん</div>
+    <div class="footer-yt">Webマーケター / SNSマーケティング歴10年超<br>YouTube複数CH計58万人・総再生1億回超</div>
+    <div class="footer-tags">
+      <span>政</span><span>金</span><span>AI</span><span>占</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.07 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
